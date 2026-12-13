@@ -1,0 +1,5 @@
+# Search noise for agents. Content search (ripgrep) honors this file; Git does not use it.
+plants/*/renders/
+plants/*/textures/_source/
+# Generated workflow graph page (edit workflow-graph.json instead)
+sensei-plants/pipeline/workflow-graph.html

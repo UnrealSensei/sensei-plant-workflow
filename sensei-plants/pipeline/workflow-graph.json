@@ -1,0 +1,1622 @@
+{
+ "title": "Sensei Plant Workflow",
+ "about": "Single source of truth for the plant workflow's skill tree (Advanced view). Edit this file, then run: python sensei-plants/scripts/build_workflow_graph.py",
+ "tools": [
+  [
+   "marso",
+   "Marso"
+  ],
+  [
+   "img",
+   "Image AI"
+  ],
+  [
+   "gen",
+   "3D generation"
+  ]
+ ],
+ "tools_settings": [
+  "use_marso",
+  "image_source",
+  "use_3d_generation"
+ ],
+ "tools_title": "Turn a tool off to see the route the AI takes without it: no Marso → your image AI; no image AI either → procedural; no 3D generation → every plant modelled.",
+ "ais": {
+  "user": {
+   "label": "You",
+   "color": "#ffc444"
+  },
+  "claude": {
+   "label": "AI agent",
+   "color": "#ff6144"
+  },
+  "marso": {
+   "label": "Marso",
+   "color": "#f46692"
+  },
+  "image_ai": {
+   "label": "Image AI",
+   "color": "#c792ea"
+  },
+  "script": {
+   "label": "Script",
+   "color": "#9ccc65"
+  },
+  "blender": {
+   "label": "Blender",
+   "color": "#6cb4ee"
+  },
+  "gen3d": {
+   "label": "Other 3D generator",
+   "color": "#5fd3c4"
+  },
+  "unreal": {
+   "label": "Unreal",
+   "color": "#aaaaaa"
+  }
+ },
+ "nodes": [
+  {
+   "id": "idea",
+   "phase": "0",
+   "title": "Your plant",
+   "ai": "user",
+   "entry": true,
+   "badge": "Start here",
+   "caption": "What should grow here?",
+   "x": 0,
+   "y": 276,
+   "glyph": {
+    "big": "Plant",
+    "small": "what are we growing?"
+   },
+   "detail": "Your idea for a plant: a street tree, a hedge, a pot of flowers, a weedy kerb, a carpet of leaves. You never need to open Blender. Your word comes first: an instruction from you overrides any step, check or rule, and your own changes are never touched.",
+   "link": "../WORKFLOW.md",
+   "steps": [
+    "Say what the plant is and where it lives.",
+    "Share a photo or a frame of the shot, if you have one.",
+    "Say how close the camera gets, and whether it should move in the wind."
+   ]
+  },
+  {
+   "id": "picture",
+   "phase": "0",
+   "title": "Your photo",
+   "ai": "user",
+   "caption": "A photo or a frame of the shot",
+   "x": 300,
+   "y": 140,
+   "glyph": {
+    "big": "Photo",
+    "small": "yours, used as it is"
+   },
+   "detail": "A photo of the plant, or a frame of the shot it will live in. A picture you bring is the target as it is: no review needed.",
+   "link": "PIPELINE.md#0-brief-and-target",
+   "steps": [
+    "A photo of the real plant, or a frame of the place.",
+    "Used as it is; nothing to approve."
+   ]
+  },
+  {
+   "id": "ai_target",
+   "phase": "0",
+   "title": "Generated target",
+   "ai": "marso",
+   "caption": "A picture of the plant, made for you",
+   "x": 300,
+   "y": 420,
+   "img": "target_shot.jpg",
+   "detail": "No photo? The AI paints a few pictures of the plant in its setting, and you pick one.",
+   "settings": [
+    "use_marso",
+    "image_source"
+   ],
+   "link": "PIPELINE.md#0-brief-and-target",
+   "steps": [
+    "A few options from the description.",
+    "You pick one, or ask for changes."
+   ],
+   "modes": {
+    "no-marso": {
+     "ai": "image_ai",
+     "detail": "No photo? The AI paints a few pictures of the plant with whatever image model it can call (Nano Banana / Gemini image in Antigravity, GPT image, an image MCP server), and you pick one."
+    },
+    "no-marso-no-img": {
+     "hidden": true
+    }
+   }
+  },
+  {
+   "id": "review_target",
+   "phase": "0",
+   "title": "You pick the target",
+   "ai": "user",
+   "badge": "You review",
+   "caption": "Only when the AI made it",
+   "x": 540,
+   "y": 420,
+   "glyph": {
+    "big": "OK?",
+    "small": "pick one"
+   },
+   "detail": "When the AI made the target, you pick it before anything is built. Every later check compares against it.",
+   "settings": [
+    "review_mode"
+   ],
+   "link": "PIPELINE.md#0-brief-and-target",
+   "steps": [
+    "Pick one of the options, or ask for changes."
+   ],
+   "modes": {
+    "no-marso-no-img": {
+     "hidden": true
+    }
+   }
+  },
+  {
+   "id": "brief",
+   "phase": "0",
+   "title": "Brief",
+   "ai": "claude",
+   "caption": "Size, distance, settings",
+   "x": 780,
+   "y": 290,
+   "glyph": {
+    "big": "brief.md",
+    "small": "what the plant is"
+   },
+   "detail": "The AI sets up the plant's folder and writes what the plant is: species or look, real size, where it lives, how close the camera gets, and any settings that differ from the defaults.",
+   "settings": [
+    "view_distance",
+    "final_target",
+    "review_mode"
+   ],
+   "link": "PIPELINE.md#0-brief-and-target",
+   "steps": [
+    "Copy the plant template into plants/<plant-id>/.",
+    "Describe the plant and its real size; mark guesses.",
+    "Set the viewing distance: near, mid or far.",
+    "Note settings that differ from the defaults."
+   ],
+   "modes": {
+    "no-marso-no-img": {
+     "detail": "The AI sets up the plant's folder and writes what the plant is. With no image model, the target is your photo or a description in words: species, size, colours, leaf shape, how dense."
+    }
+   }
+  },
+  {
+   "id": "route",
+   "phase": "1",
+   "title": "Which tools are here?",
+   "ai": "claude",
+   "caption": "Decides where images come from",
+   "x": 1020,
+   "y": 290,
+   "glyph": {
+    "big": "Tools?",
+    "small": "Marso · image AI · script"
+   },
+   "detail": "The AI checks what it can use: Blender, the Marso add-on, an image model it can call itself, a 3D generator, Unreal. That decides the route for leaf images. It never installs Marso or makes accounts for you; it just says which route it will take.",
+   "settings": [
+    "use_marso",
+    "image_source",
+    "use_3d_generation"
+   ],
+   "link": "setup.md#which-route-the-tools-allow",
+   "steps": [
+    {
+     "t": "Pick the image source",
+     "s": [
+      "Marso installed and signed in → Marso.",
+      "Otherwise an image model the AI can call → that model.",
+      "No image model at all → procedural, by script."
+     ]
+    },
+    "Say the route once, in the setup report.",
+    "Your own images always win."
+   ]
+  },
+  {
+   "id": "plan",
+   "phase": "1",
+   "title": "Plan the plant",
+   "ai": "claude",
+   "caption": "Silhouette, attachments, wind",
+   "x": 1260,
+   "y": 290,
+   "img": "silhouette.jpg",
+   "detail": "The AI plans the plant before modelling: its silhouette and gaps, where leaves, heads and twigs attach, how close the camera gets, and which wind system it will use. The wind system decides what data the mesh must carry.",
+   "settings": [
+    "view_distance",
+    "wind_balance"
+   ],
+   "link": "PIPELINE.md#1-plan-silhouette-attachments-wind-system",
+   "steps": [
+    "Read the silhouette: gaps, crown shape, density.",
+    "Where things attach: petioles, nodes, stems.",
+    {
+     "t": "Pick the wind system",
+     "s": [
+      "Trees, hedges, leaf walls → layered pivot wind.",
+      "Card plants, hero leaves → leaf flutter.",
+      "Flowers on stems → flower sway or bloom sway.",
+      "Grass and weeds → root-pinned weed wind.",
+      "Megascans-style plants → Megascans wind.",
+      "Ground litter → no wind."
+     ]
+    },
+    "Pick the leaf form (one leaf, a sheet of cuttings, a generated mesh, modelled blades)."
+   ]
+  },
+  {
+   "id": "images",
+   "phase": "2",
+   "title": "Leaf and petal images",
+   "ai": "marso",
+   "caption": "One leaf, or sheets of cuttings",
+   "x": 1500,
+   "y": 150,
+   "img": "leaf_marso.jpg",
+   "detail": "Marso paints the plant's parts: one leaf filling the frame for near trees, or flat-lay sheets of cuttings on a grey card for flowers and small planting. No shadows baked in.",
+   "settings": [
+    "image_source",
+    "use_marso"
+   ],
+   "link": "images.md#three-sources",
+   "steps": [
+    "One leaf filling the frame, or a 3×2 sheet of cuttings on a mid-grey card.",
+    "Look at every image before using it: colour, edges, no baked shadow.",
+    "Bark and stems the same way.",
+    "Your own images always win."
+   ],
+   "modes": {
+    "no-marso": {
+     "ai": "image_ai",
+     "title": "Leaf images: your image AI",
+     "caption": "Nano Banana, GPT image or similar",
+     "img": "leaf_image_ai.jpg",
+     "detail": "The same prompts, sent to whatever image model the AI can call itself: Nano Banana / Gemini image in Antigravity, GPT image, an image-generation MCP server. The rest of the pipeline is unchanged.",
+     "steps": [
+      "Same prompts as the Marso route (images.md).",
+      "One leaf filling the frame, or a sheet of cuttings on a grey card.",
+      "Look at every image before using it.",
+      "Keep the raw images in textures/_source/."
+     ]
+    },
+    "no-marso-no-img": {
+     "ai": "script",
+     "title": "Procedural leaves",
+     "caption": "Leaves, petals and bark by script",
+     "img": "procedural.jpg",
+     "detail": "No image model at all: a script draws the leaves, petals and blades, with real vein structure, tone drift, edge wear and serration, and writes every map. Bark is procedural, baked to images.",
+     "steps": [
+      "procedural_leaf.py: pick the shape and palette that match the target.",
+      "Several variants per leaf, packed in an atlas.",
+      "Bark procedural in Blender, baked to images.",
+      "Check against the target lit, not flat."
+     ]
+    }
+   }
+  },
+  {
+   "id": "gen_mesh",
+   "phase": "2",
+   "title": "Generated plant mesh",
+   "ai": "marso",
+   "caption": "Broad-leaved plants hard to model",
+   "x": 1500,
+   "y": 430,
+   "img": "variants.jpg",
+   "detail": "For broad-leaved potted plants whose form is hard to model: a generated mesh, then each leaf re-mapped to a real leaf image, leaf by leaf. Trees, grass and fine forms are always modelled.",
+   "settings": [
+    "use_3d_generation"
+   ],
+   "link": "images.md#c-a-generated-mesh-wearing-an-atlas-leaf-by-leaf-broad-leaved-potted-plants",
+   "steps": [
+    "Generate the plant from its picture.",
+    "Split it into one island per leaf.",
+    "Map each leaf onto the leaf atlas.",
+    "Never Retexture the whole plant."
+   ],
+   "modes": {
+    "no-marso": {
+     "ai": "gen3d",
+     "detail": "For broad-leaved potted plants hard to model: a mesh from whatever 3D generator you have, then each leaf re-mapped to a real leaf image, leaf by leaf."
+    },
+    "no-gen": {
+     "hidden": true
+    }
+   }
+  },
+  {
+   "id": "cutout",
+   "phase": "3",
+   "title": "Cut out and bleed",
+   "ai": "script",
+   "caption": "Clean alpha, colour into the edges",
+   "x": 1740,
+   "y": 290,
+   "img": "cutout.jpg",
+   "detail": "A script lifts each leaf off its card: an anti-aliased alpha, the leaf colour bled into every transparent pixel so edges don't go dark, and one element per cutting with its stem end and UV box.",
+   "link": "images.md#cut-out-bleed-and-grade",
+   "steps": [
+    "cutout.py: card colour estimated, chroma and brightness mask.",
+    "Holes filled, specks dropped.",
+    "Colour bled into the transparent pixels.",
+    "A check image to look at; grade a leaf if it is off."
+   ],
+   "modes": {
+    "no-marso-no-img": {
+     "hidden": true
+    }
+   }
+  },
+  {
+   "id": "maps",
+   "phase": "3",
+   "title": "Leaf maps",
+   "ai": "marso",
+   "caption": "Normal, roughness, translucency",
+   "x": 1980,
+   "y": 290,
+   "img": "maps.jpg",
+   "detail": "Maps from the bled cut-out, never from a first cut that still holds background: fine veins in the normal map, roughness, translucency for backlight. Curl and midrib bend stay geometry.",
+   "link": "images.md#maps",
+   "steps": [
+    "Marso image_material on the bled cut-out.",
+    "Veins only in the normal; curl is geometry.",
+    "Translucency for leaves seen against the light."
+   ],
+   "modes": {
+    "no-marso": {
+     "ai": "script",
+     "detail": "Maps by script from the bled cut-out: leaf_maps.py removes baked light, high-passes the veins into a normal, and writes roughness, translucency and height.",
+     "steps": [
+      "leaf_maps.py --delight on the bled cut-out.",
+      "Veins only in the normal; curl is geometry.",
+      "Translucency for leaves seen against the light."
+     ]
+    },
+    "no-marso-no-img": {
+     "hidden": true
+    }
+   }
+  },
+  {
+   "id": "shoot",
+   "phase": "4",
+   "title": "Build one shoot",
+   "ai": "blender",
+   "caption": "One twig, stem or tuft, complete",
+   "x": 2220,
+   "y": 290,
+   "img": "shoot.jpg",
+   "detail": "One representative piece, finished: a twig with its leaves, a stem with its bloom, a tuft of blades. Every leaf its own island, curled in geometry, with its real material and its wind data.",
+   "settings": [
+    "view_distance"
+   ],
+   "link": "geometry.md#shoots",
+   "steps": [
+    "Leaves as separate islands, curled and bent in geometry.",
+    "Leaves attach at real petioles; heads have stems; stems have leaves.",
+    "Normals facing out; bark on stems and twigs.",
+    "Wind data for the chosen system on this one shoot."
+   ]
+  },
+  {
+   "id": "shoot_ue",
+   "phase": "5",
+   "title": "Test the shoot in Unreal",
+   "ai": "unreal",
+   "caption": "Lit and moving, in the engine",
+   "x": 2460,
+   "y": 290,
+   "img": "shoot_ue.jpg",
+   "detail": "The one shoot goes into Unreal with its wind material, lit like the target, and moving. Leaf colour under the sky, a stalk that reads as a stick, a pivot in the wrong place: it all shows here, while fixing costs minutes.",
+   "settings": [
+    "nanite",
+    "final_target"
+   ],
+   "link": "PIPELINE.md#5-shoot-test-in-unreal",
+   "steps": [
+    "Import the shoot; new private material parent and instance.",
+    "Look at a frame: did the shader compile?",
+    "Frame pairs at the same frozen time for every A/B.",
+    "Fix the method, not just this shoot."
+   ],
+   "modes": {}
+  },
+  {
+   "id": "review_shoot",
+   "phase": "5",
+   "title": "You review the shoot",
+   "ai": "user",
+   "badge": "You review",
+   "caption": "Look, colour and motion",
+   "x": 2700,
+   "y": 290,
+   "glyph": {
+    "big": "OK?",
+    "small": "the first shoot"
+   },
+   "detail": "You see the first shoot lit and moving: frames and a short frame pair or clip. Everything after this multiplies it, so this is the cheapest place to change it.",
+   "settings": [
+    "review_mode"
+   ],
+   "link": "PIPELINE.md#5-shoot-test-in-unreal",
+   "steps": [
+    "Approve it, or ask for changes.",
+    "Changes go back into the shoot."
+   ]
+  },
+  {
+   "id": "assemble",
+   "phase": "6",
+   "title": "Assemble the plant",
+   "ai": "blender",
+   "caption": "From the approved shoot",
+   "x": 2940,
+   "y": 290,
+   "img": "assemble.jpg",
+   "detail": "The whole plant from the approved shoot: trunk and limbs with twigs along them, stems in a pot, blades in a clump. Gaps kept open so sky and background show through.",
+   "settings": [
+    "view_distance"
+   ],
+   "link": "PIPELINE.md#6-assemble-the-plant",
+   "steps": [
+    "Place shoots along limbs or stems, with variation.",
+    "Keep gaps: no lollipop crowns.",
+    "Variants from the same shoots (sizes, seeds).",
+    "Compare the silhouette to the target."
+   ]
+  },
+  {
+   "id": "wind_pivot",
+   "phase": "7",
+   "title": "Layered pivot wind",
+   "ai": "script",
+   "caption": "Trees, hedges, leaf walls",
+   "x": 3240,
+   "y": -470,
+   "img": "wind_pivot.jpg",
+   "detail": "Twigs swing around their roots and each leaf around its petiole. Pivots are packed into three UV channels with masks in sign bits, so a Nanite mesh carries it all.",
+   "link": "wind.md#layered-pivot-wind",
+   "steps": [
+    "pivot_pack.py: twig and leaf pivots into UV1–3.",
+    "Trunk and limbs pinned.",
+    "pivot_wind.hlsl on the material.",
+    "Verify the decoded pivots on the export."
+   ],
+   "settings": [
+    "nanite"
+   ]
+  },
+  {
+   "id": "wind_flutter",
+   "phase": "7",
+   "title": "Leaf flutter",
+   "ai": "script",
+   "caption": "Card plants and hero leaves",
+   "x": 3240,
+   "y": -250,
+   "img": "wind_flutter.jpg",
+   "detail": "Each leaf flutters on its own phase, from its root, with no packed data needed beyond the leaf's UV.",
+   "link": "wind.md#leaf-flutter",
+   "steps": [
+    "leaf_flutter.hlsl on the material.",
+    "Phase spread across leaves.",
+    "Amplitude from the target's motion."
+   ]
+  },
+  {
+   "id": "wind_flower",
+   "phase": "7",
+   "title": "Flower sway",
+   "ai": "script",
+   "caption": "Stems and hanging racemes",
+   "x": 3240,
+   "y": -30,
+   "img": "wind_flower.jpg",
+   "detail": "Stems bend from the root and racemes swing as pendulums, each flower on its own timing from custom primitive data.",
+   "link": "wind.md#flower-sway",
+   "steps": [
+    "flower_sway.hlsl on the material.",
+    "Custom primitive data per component.",
+    "Potted flowers stay inside the pot's opening."
+   ],
+   "settings": [
+    "nanite"
+   ]
+  },
+  {
+   "id": "wind_bloom",
+   "phase": "7",
+   "title": "Bloom sway",
+   "ai": "script",
+   "caption": "Heads that must stay whole",
+   "x": 3240,
+   "y": 190,
+   "img": "wind_bloom.jpg",
+   "detail": "Rigid flower heads nod and roll as one piece on a bending stem, so petals never stretch.",
+   "link": "wind.md#bloom-sway",
+   "steps": [
+    "Group each head; one pivot per head.",
+    "bloom_sway.hlsl on the material.",
+    "Timing spread so heads don't move together."
+   ]
+  },
+  {
+   "id": "wind_weed",
+   "phase": "7",
+   "title": "Root-pinned weed wind",
+   "ai": "script",
+   "caption": "Grass and weeds",
+   "x": 3240,
+   "y": 410,
+   "img": "wind_weed.jpg",
+   "detail": "Blades bend more toward their tips and the roots stay exactly put. The bend weight lives in a vertex colour, decoded from sRGB in the shader.",
+   "link": "wind.md#root-pinned-weed-wind",
+   "steps": [
+    "Bend weight in vertex colour R.",
+    "weed_root_wind.hlsl decodes sRGB.",
+    "Measure the largest offset; set the bounds."
+   ]
+  },
+  {
+   "id": "wind_megascans",
+   "phase": "7",
+   "title": "Megascans wind",
+   "ai": "script",
+   "caption": "On Fab's foliage material",
+   "x": 3240,
+   "y": 630,
+   "img": "wind_megascans.jpg",
+   "detail": "Plants that follow Fab's Megascans vertex-colour convention run on its own foliage material and global wind.",
+   "link": "wind.md#fab-megascans-wind",
+   "steps": [
+    "megascans_colors.py writes the convention.",
+    "Needs the Megascans base from Fab in the project.",
+    "Tune the instance, not the shared parent."
+   ],
+   "settings": [
+    "megascans_wind"
+   ]
+  },
+  {
+   "id": "wind_static",
+   "phase": "7",
+   "title": "No wind",
+   "ai": "script",
+   "caption": "Ground litter",
+   "x": 3240,
+   "y": 850,
+   "img": "wind_static.jpg",
+   "detail": "Fallen leaves, flat grass piles, dry twigs and moss stay still. Only living, upright plants get wind.",
+   "link": "wind.md#pick-the-system-by-what-the-plant-is",
+   "steps": [
+    "No wind material.",
+    "Painted with the foliage tool or placed."
+   ]
+  },
+  {
+   "id": "megascans_get",
+   "phase": "7",
+   "title": "Get Megascans from Fab",
+   "ai": "user",
+   "caption": "You add one plant to the project",
+   "x": 3240,
+   "y": 1070,
+   "glyph": {
+    "big": "Fab",
+    "small": "you download it"
+   },
+   "detail": "Only for Megascans wind: you add one Megascans plant from Fab to the Unreal project (Window → Fab, or fab.com, then Add to Project). That brings the foliage material and the global wind. The AI checks it arrived; it never downloads for you and never redistributes it.",
+   "settings": [
+    "megascans_wind"
+   ],
+   "link": "megascans.md#getting-it-into-the-project",
+   "steps": [
+    "Open Fab in Unreal, pick any Megascans plant.",
+    "Add to My Library, then Add to Project.",
+    "The AI checks the material and wind actor arrived."
+   ]
+  },
+  {
+   "id": "export",
+   "phase": "7",
+   "title": "Export",
+   "ai": "blender",
+   "caption": "FBX with the wind data intact",
+   "x": 3540,
+   "y": 290,
+   "glyph": {
+    "big": "FBX",
+    "small": "UVs and colours kept"
+   },
+   "detail": "The plant goes out as FBX with every leaf island separate, at most four UV channels, and its vertex colours, then the export is read back to prove the wind data survived.",
+   "settings": [
+    "nanite"
+   ],
+   "link": "PIPELINE.md#7-wind-data-and-export",
+   "steps": [
+    "Keep leaf islands separate through export.",
+    "At most four UV channels.",
+    "Read the export back: pivots and colours intact.",
+    "Save the .blend."
+   ]
+  },
+  {
+   "id": "import",
+   "phase": "8",
+   "title": "Import into Unreal",
+   "ai": "unreal",
+   "caption": "Nanite, materials by script",
+   "x": 3780,
+   "y": 290,
+   "img": "import.jpg",
+   "detail": "The plant comes into Unreal with Nanite set to Preserve Area, its wind material as a new private instance, custom primitive data on the components, and bounds measured from the largest wind offset.",
+   "settings": [
+    "nanite"
+   ],
+   "link": "unreal.md#importing-a-plant",
+   "steps": [
+    "Nanite with Shape Preservation: Preserve Area.",
+    "Materials and instances by script.",
+    "Custom primitive data on the components.",
+    "Measure the largest offset; set max WPO and bounds."
+   ]
+  },
+  {
+   "id": "balance",
+   "phase": "9",
+   "title": "Balance the wind",
+   "ai": "unreal",
+   "caption": "Less sway, more local motion",
+   "x": 4020,
+   "y": 290,
+   "img": "balance.jpg",
+   "detail": "Whole-plant sway down, each leaf and head moving more: a plant that only sways as a block reads as a rubber prop. Measured with probes, judged on frame pairs at the same frozen time.",
+   "settings": [
+    "wind_balance"
+   ],
+   "link": "PIPELINE.md#9-balance-the-wind",
+   "steps": [
+    "Measure broad and local motion with probes.",
+    "Lower whole-plant sway, raise local motion.",
+    "A/B at the same frozen time.",
+    "Strong gusts only when the brief asks."
+   ]
+  },
+  {
+   "id": "checks",
+   "phase": "10",
+   "title": "Checks",
+   "ai": "claude",
+   "caption": "Scripts first, then frames",
+   "x": 4260,
+   "y": 290,
+   "img": "checks.jpg",
+   "detail": "Every check a script can make: islands, UV channels, normals, pivots, bounds, the shader compiled. Then close-ups and a frame pair against the target. A check that checked nothing fails.",
+   "link": "checks.md",
+   "steps": [
+    "Run the scripted checks.",
+    "Close-up and low-angle frames.",
+    "Frame pair against the target.",
+    "Capture without changing the scene."
+   ]
+  },
+  {
+   "id": "review_plant",
+   "phase": "10",
+   "title": "You review the plant",
+   "ai": "user",
+   "badge": "You review",
+   "caption": "In its shot, with wind",
+   "x": 4500,
+   "y": 290,
+   "glyph": {
+    "big": "OK?",
+    "small": "the finished plant"
+   },
+   "detail": "You see the finished plant in its shot, moving: frames and a short clip.",
+   "settings": [
+    "review_mode"
+   ],
+   "link": "PIPELINE.md#10-check-review-save",
+   "steps": [
+    "Approve it, or ask for changes.",
+    "Changes go back to the step they belong to."
+   ]
+  },
+  {
+   "id": "finished",
+   "phase": "10",
+   "title": "Finished plant",
+   "ai": "unreal",
+   "caption": "Saved, logged, ready to place",
+   "x": 4740,
+   "y": 276,
+   "entry": true,
+   "img": "target_shot.jpg",
+   "detail": "The plant, moving in its shot. The .blend and the changed Unreal assets and level are saved, and the log records what was made, its numbers and why.",
+   "link": "PIPELINE.md#10-check-review-save",
+   "steps": [
+    "Save the .blend and the Unreal assets and level.",
+    "Rewrite the Current state block in log.md.",
+    "Add any new hiccup to lessons.md."
+   ]
+  },
+  {
+   "id": "blender_only",
+   "phase": "10",
+   "title": "Blender only",
+   "ai": "blender",
+   "caption": "Static renders, no Unreal",
+   "x": 3540,
+   "y": 560,
+   "fallback": true,
+   "glyph": {
+    "big": "Blender",
+    "small": "rendered static"
+   },
+   "detail": "With final_target: blender the plant is built, textured and rendered static in Blender, and the Unreal steps fall away. The wind data can still be written so the plant is ready for Unreal later.",
+   "settings": [
+    "final_target"
+   ],
+   "link": "PIPELINE.md#variations",
+   "steps": [
+    "Render the plant in Blender, lit like the target.",
+    "Optionally write the wind data for later."
+   ]
+  },
+  {
+   "id": "falling_leaves",
+   "phase": "10",
+   "title": "Falling leaves",
+   "ai": "unreal",
+   "caption": "Optional: leaves drifting down",
+   "x": 4500,
+   "y": 560,
+   "fallback": true,
+   "img": "falling_leaves.jpg",
+   "detail": "On request: leaves from the plant's own atlas drifting down through the shot as a particle effect.",
+   "link": "wind.md#falling-leaves",
+   "steps": [
+    "Leaf sprites from the plant's atlas.",
+    "Spawn under the crown, drift with the wind.",
+    "Only when you ask for it."
+   ]
+  },
+  {
+   "id": "move_project",
+   "phase": "10",
+   "title": "Move to another project",
+   "ai": "unreal",
+   "caption": "Optional: the plant and its wind",
+   "x": 4740,
+   "y": 560,
+   "fallback": true,
+   "img": "move_project.jpg",
+   "detail": "On request: the plant, its materials, wind functions and textures moved to another Unreal project with references intact, and its components' custom primitive data copied with it.",
+   "link": "unreal.md#moving-plants-to-another-project",
+   "steps": [
+    "Migrate the assets with their dependencies.",
+    "Copy custom primitive data with the actors.",
+    "Check one frame in the new project."
+   ]
+  }
+ ],
+ "edges": [
+  [
+   "idea",
+   "picture"
+  ],
+  [
+   "idea",
+   "ai_target"
+  ],
+  [
+   "ai_target",
+   "review_target"
+  ],
+  [
+   "review_target",
+   "brief"
+  ],
+  [
+   "picture",
+   "brief"
+  ],
+  [
+   "idea",
+   "brief",
+   null,
+   {
+    "marso": false,
+    "img": false
+   }
+  ],
+  [
+   "brief",
+   "route"
+  ],
+  [
+   "route",
+   "plan"
+  ],
+  [
+   "plan",
+   "images"
+  ],
+  [
+   "plan",
+   "gen_mesh"
+  ],
+  [
+   "images",
+   "cutout"
+  ],
+  [
+   "gen_mesh",
+   "cutout"
+  ],
+  [
+   "cutout",
+   "maps"
+  ],
+  [
+   "maps",
+   "shoot"
+  ],
+  [
+   "images",
+   "shoot",
+   null,
+   {
+    "marso": false,
+    "img": false
+   }
+  ],
+  [
+   "shoot",
+   "shoot_ue"
+  ],
+  [
+   "shoot_ue",
+   "review_shoot"
+  ],
+  [
+   "review_shoot",
+   "assemble"
+  ],
+  [
+   "assemble",
+   "wind_pivot"
+  ],
+  [
+   "wind_pivot",
+   "export"
+  ],
+  [
+   "assemble",
+   "wind_flutter"
+  ],
+  [
+   "wind_flutter",
+   "export"
+  ],
+  [
+   "assemble",
+   "wind_flower"
+  ],
+  [
+   "wind_flower",
+   "export"
+  ],
+  [
+   "assemble",
+   "wind_bloom"
+  ],
+  [
+   "wind_bloom",
+   "export"
+  ],
+  [
+   "assemble",
+   "wind_weed"
+  ],
+  [
+   "wind_weed",
+   "export"
+  ],
+  [
+   "assemble",
+   "wind_megascans"
+  ],
+  [
+   "wind_megascans",
+   "export"
+  ],
+  [
+   "assemble",
+   "wind_static"
+  ],
+  [
+   "wind_static",
+   "export"
+  ],
+  [
+   "megascans_get",
+   "wind_megascans"
+  ],
+  [
+   "export",
+   "import"
+  ],
+  [
+   "import",
+   "balance"
+  ],
+  [
+   "balance",
+   "checks"
+  ],
+  [
+   "checks",
+   "review_plant"
+  ],
+  [
+   "review_plant",
+   "finished"
+  ],
+  [
+   "export",
+   "blender_only",
+   "fallback"
+  ],
+  [
+   "review_plant",
+   "falling_leaves",
+   "fallback"
+  ],
+  [
+   "finished",
+   "move_project",
+   "fallback"
+  ]
+ ],
+ "alternatives": [
+  [
+   "picture",
+   "ai_target"
+  ],
+  [
+   "images",
+   "gen_mesh"
+  ],
+  [
+   "wind_pivot",
+   "wind_flutter"
+  ],
+  [
+   "wind_flutter",
+   "wind_flower"
+  ],
+  [
+   "wind_flower",
+   "wind_bloom"
+  ],
+  [
+   "wind_bloom",
+   "wind_weed"
+  ],
+  [
+   "wind_weed",
+   "wind_megascans"
+  ],
+  [
+   "wind_megascans",
+   "wind_static"
+  ],
+  [
+   "import",
+   "blender_only"
+  ]
+ ],
+ "loops": [
+  {
+   "from": "review_target",
+   "to": "ai_target",
+   "label": "feedback",
+   "why": "You ask for changes: another picture, or adjust one."
+  },
+  {
+   "from": "images",
+   "to": "images",
+   "label": "bad image → redo",
+   "why": "A leaf with a baked shadow, wrong colour or broken edge is made again before any cut-out."
+  },
+  {
+   "from": "cutout",
+   "to": "cutout",
+   "label": "check the cut",
+   "why": "Look at the check image; grade or re-cut a leaf that is off."
+  },
+  {
+   "from": "shoot_ue",
+   "to": "shoot",
+   "label": "fix the shoot",
+   "why": "What looks wrong in the engine is fixed on the shoot, then tested again."
+  },
+  {
+   "from": "review_shoot",
+   "to": "shoot",
+   "label": "feedback",
+   "why": "Your changes go back into the shoot before it is multiplied."
+  },
+  {
+   "from": "assemble",
+   "to": "plan",
+   "label": "silhouette",
+   "why": "A crown that reads as a lollipop goes back to the plan: open the gaps."
+  },
+  {
+   "from": "balance",
+   "to": "balance",
+   "label": "probe + A/B",
+   "why": "One change at a time, measured, until the motion reads as wind."
+  },
+  {
+   "from": "review_plant",
+   "to": "assemble",
+   "label": "feedback",
+   "why": "Your feedback goes back to the step it belongs to."
+  }
+ ],
+ "variations": [
+  {
+   "id": "default",
+   "short": "Default",
+   "title": "Default: a plant that moves in the wind",
+   "setting": "final_target: unreal · image_source: auto",
+   "link": "PIPELINE.md",
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "shoot_ue",
+    "review_shoot",
+    "assemble",
+    "export",
+    "import",
+    "balance",
+    "checks",
+    "review_plant",
+    "finished",
+    "wind_pivot",
+    "wind_flutter",
+    "wind_flower",
+    "wind_bloom",
+    "wind_weed",
+    "wind_megascans",
+    "wind_static",
+    "gen_mesh",
+    "megascans_get",
+    "blender_only",
+    "falling_leaves",
+    "move_project"
+   ],
+   "summary": "One shoot is built completely and tested lit and moving in Unreal, then the whole plant is assembled from it and gets the wind system that suits it. You review twice: the first shoot and the finished plant (and the target, if the AI made it).",
+   "steps": [
+    "Your plant and its target",
+    "Which tools are here; plan the silhouette and the wind",
+    "Leaf images, cut out, maps",
+    "One shoot, tested in Unreal → you review",
+    "Assemble the plant",
+    "Wind data and export",
+    "Import, balance the wind, check → you review"
+   ],
+   "focus": []
+  },
+  {
+   "id": "tree",
+   "short": "A tree",
+   "title": "A tree",
+   "setting": "layered pivot wind",
+   "link": "PIPELINE.md#variations",
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "shoot_ue",
+    "review_shoot",
+    "assemble",
+    "export",
+    "import",
+    "balance",
+    "checks",
+    "review_plant",
+    "finished",
+    "wind_pivot"
+   ],
+   "focus": [
+    "wind_pivot",
+    "assemble"
+   ],
+   "summary": "The shoot is a twig with leaves; the tree is a trunk and limbs with twigs along them. Twigs swing round their roots and leaves round their petioles; trunk and limbs stay pinned. Near trees are heavy, and that's fine.",
+   "steps": [
+    "One leaf filling the frame (form A).",
+    "Shoot = a twig with its leaves.",
+    "Twig pivots at the twig roots, leaf pivots at the petioles.",
+    "Gaps in the crown sell the tree."
+   ]
+  },
+  {
+   "id": "flowers",
+   "short": "Flowers",
+   "title": "Flowers",
+   "setting": "flower sway or bloom sway",
+   "link": "PIPELINE.md#variations",
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "shoot_ue",
+    "review_shoot",
+    "assemble",
+    "export",
+    "import",
+    "balance",
+    "checks",
+    "review_plant",
+    "finished",
+    "wind_flower",
+    "wind_bloom"
+   ],
+   "focus": [
+    "wind_flower",
+    "wind_bloom",
+    "shoot"
+   ],
+   "summary": "Heads on curved stems, two small leaf sprays on each stem's upper half. Heads that must stay whole get bloom sway; hanging racemes swing as pendulums with flower sway.",
+   "steps": [
+    "Sheets of cuttings on a grey card (form B).",
+    "Shoot = one stem with its head and leaves.",
+    "Bloom sway for whole heads, flower sway for stems and racemes.",
+    "Potted flowers stay inside the pot's opening."
+   ]
+  },
+  {
+   "id": "grass",
+   "short": "Grass & weeds",
+   "title": "Grass and weeds",
+   "setting": "root-pinned weed wind",
+   "link": "PIPELINE.md#variations",
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "shoot_ue",
+    "review_shoot",
+    "assemble",
+    "export",
+    "import",
+    "balance",
+    "checks",
+    "review_plant",
+    "finished",
+    "wind_weed",
+    "wind_megascans",
+    "megascans_get"
+   ],
+   "focus": [
+    "wind_weed",
+    "shoot"
+   ],
+   "summary": "Modelled blades shaped by a generated or procedural blade, roots exactly pinned. Or, with the Megascans base in the project, on Fab's own foliage wind.",
+   "steps": [
+    "Modelled blades (form D).",
+    "Bend weight in a vertex colour, decoded from sRGB.",
+    "Roots never move."
+   ]
+  },
+  {
+   "id": "litter",
+   "short": "Ground litter",
+   "title": "Ground litter",
+   "setting": "no wind",
+   "link": "PIPELINE.md#variations",
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "assemble",
+    "export",
+    "import",
+    "checks",
+    "review_plant",
+    "finished",
+    "wind_static"
+   ],
+   "focus": [
+    "wind_static"
+   ],
+   "summary": "Fallen leaves, flat grass piles, dry twigs and moss. Static by design, painted with the foliage tool or placed. No shoot test in motion and no balancing.",
+   "steps": [
+    "Sheets of cuttings (form B).",
+    "No wind material.",
+    "Painted or placed."
+   ]
+  },
+  {
+   "id": "megascans",
+   "short": "Megascans wind",
+   "title": "Megascans wind",
+   "setting": "megascans_wind: auto",
+   "link": "megascans.md",
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "shoot_ue",
+    "review_shoot",
+    "assemble",
+    "export",
+    "import",
+    "balance",
+    "checks",
+    "review_plant",
+    "finished",
+    "gen_mesh",
+    "wind_megascans",
+    "megascans_get"
+   ],
+   "focus": [
+    "megascans_get",
+    "wind_megascans"
+   ],
+   "summary": "You add one Megascans plant from Fab to the Unreal project; your plant follows its vertex-colour convention and runs on Fab's foliage material and global wind.",
+   "steps": [
+    "You add a Megascans plant from Fab (the AI never downloads it).",
+    "megascans_colors.py writes the convention.",
+    "Tune the instance, never the shared parent."
+   ]
+  },
+  {
+   "id": "no_marso",
+   "short": "Without Marso",
+   "title": "Without Marso: another image model",
+   "setting": "use_marso: off · image_source: image-ai",
+   "link": "images.md#three-sources",
+   "tools": {
+    "marso": false,
+    "img": true,
+    "gen": true
+   },
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "shoot_ue",
+    "review_shoot",
+    "assemble",
+    "export",
+    "import",
+    "balance",
+    "checks",
+    "review_plant",
+    "finished",
+    "wind_pivot",
+    "wind_flutter",
+    "wind_flower",
+    "wind_bloom",
+    "wind_weed",
+    "wind_megascans",
+    "wind_static",
+    "gen_mesh",
+    "megascans_get"
+   ],
+   "focus": [
+    "ai_target",
+    "images",
+    "maps",
+    "gen_mesh"
+   ],
+   "summary": "The same prompts go to whatever image model the AI can call itself: Nano Banana / Gemini image in Antigravity, GPT image, an image-generation MCP server. Cut-out and maps are made by script. Only the image steps change.",
+   "steps": [
+    "Images from your image AI, same prompts.",
+    "cutout.py, then leaf_maps.py.",
+    "A generated mesh from any 3D generator you have, or model it.",
+    "Everything after is the same."
+   ]
+  },
+  {
+   "id": "no_img",
+   "short": "No image model",
+   "title": "No image model: procedural",
+   "setting": "image_source: procedural",
+   "link": "procedural.md",
+   "tools": {
+    "marso": false,
+    "img": false,
+    "gen": false
+   },
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "shoot_ue",
+    "review_shoot",
+    "assemble",
+    "export",
+    "import",
+    "balance",
+    "checks",
+    "review_plant",
+    "finished",
+    "wind_pivot",
+    "wind_flutter",
+    "wind_flower",
+    "wind_bloom",
+    "wind_weed",
+    "wind_megascans",
+    "wind_static",
+    "megascans_get"
+   ],
+   "focus": [
+    "images",
+    "brief"
+   ],
+   "summary": "The AI on its own, with no image model: a script draws leaves, petals and blades with real veins, tone drift, edge wear and serration, and writes every map. Bark is procedural, baked to images. Your photo, if you have one, is still the target.",
+   "steps": [
+    "The target is your photo or a description.",
+    "procedural_leaf.py: shape and palette matched to the target.",
+    "No cut-out: the script writes the alpha and maps.",
+    "Everything after is the same."
+   ]
+  },
+  {
+   "id": "edit",
+   "short": "Edit a plant",
+   "title": "Edit an existing plant",
+   "setting": "your word comes first",
+   "link": "PIPELINE.md#variations",
+   "nodes": [
+    "idea",
+    "shoot",
+    "assemble",
+    "export",
+    "import",
+    "checks",
+    "finished"
+   ],
+   "focus": [
+    "idea"
+   ],
+   "summary": "Only what you asked, at that scope: the relevant step on the named plant, check only what changed, re-import only that.",
+   "steps": [
+    "Find the step the change belongs to.",
+    "Change only that.",
+    "Check and re-import only what changed."
+   ]
+  },
+  {
+   "id": "blender_only",
+   "short": "Blender only",
+   "title": "Blender only",
+   "setting": "final_target: blender",
+   "link": "PIPELINE.md#variations",
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "review_shoot",
+    "assemble",
+    "export",
+    "checks",
+    "review_plant",
+    "finished",
+    "blender_only"
+   ],
+   "focus": [
+    "blender_only"
+   ],
+   "summary": "No Unreal: the plant is built, textured and rendered static in Blender. The wind data can still be written so it is ready for Unreal later.",
+   "steps": [
+    "Shoot reviewed as Blender renders.",
+    "Renders instead of Unreal frames.",
+    "Wind data optional."
+   ]
+  },
+  {
+   "id": "never_stop",
+   "short": "Never-stop",
+   "title": "Never-stop",
+   "setting": "review_mode: never-stop",
+   "link": "settings.md",
+   "nodes": [
+    "idea",
+    "picture",
+    "ai_target",
+    "review_target",
+    "brief",
+    "route",
+    "plan",
+    "images",
+    "cutout",
+    "maps",
+    "shoot",
+    "shoot_ue",
+    "review_shoot",
+    "assemble",
+    "export",
+    "import",
+    "balance",
+    "checks",
+    "review_plant",
+    "finished",
+    "wind_pivot",
+    "wind_flutter",
+    "wind_flower",
+    "wind_bloom",
+    "wind_weed",
+    "wind_megascans",
+    "wind_static",
+    "gen_mesh",
+    "megascans_get"
+   ],
+   "focus": [
+    "review_target",
+    "review_shoot",
+    "review_plant"
+   ],
+   "summary": "The AI runs end to end without waiting. It still sends frames at each review point and folds in your feedback when it arrives.",
+   "steps": [
+    "Same path.",
+    "Reviews send frames but don't wait."
+   ]
+  }
+ ],
+ "settings_plain": {
+  "use_marso": [
+   "Whether the Marso add-on is used.",
+   {
+    "auto": "when it is installed and signed in",
+    "on": "always",
+    "off": "never"
+   }
+  ],
+  "image_source": [
+   "Where leaf, petal and bark images come from.",
+   {
+    "auto": "Marso, else your image AI, else procedural",
+    "marso": "Marso only",
+    "image-ai": "an image model the AI can call",
+    "procedural": "by script, no image model"
+   }
+  ],
+  "use_3d_generation": [
+   "Image-to-3D for broad-leaved plants hard to model.",
+   {
+    "auto": "when a generator is there and the plant suits it",
+    "off": "every plant is modelled"
+   }
+  ],
+  "final_target": [
+   "Where the plant is finished.",
+   {
+    "unreal": "moving in Unreal",
+    "blender": "rendered static in Blender"
+   }
+  ],
+  "view_distance": [
+   "How close the camera gets.",
+   {
+    "near": "every leaf its own island",
+    "mid": "fewer, larger leaves or sprigs",
+    "far": "light card plants, static"
+   }
+  ],
+  "nanite": [
+   "Nanite on the foliage meshes.",
+   {
+    "on": "Nanite, Preserve Area, four UVs at most",
+    "off": "classic meshes"
+   }
+  ],
+  "wind_balance": [
+   "Whole-plant sway against local motion.",
+   {
+    "local": "gentle sway, lively leaves and heads",
+    "broad": "the plant sways more as a whole"
+   }
+  ],
+  "megascans_wind": [
+   "Running plants on Fab's Megascans wind.",
+   {
+    "auto": "when the Megascans base is in the project",
+    "off": "the workflow's own shaders only"
+   }
+  ],
+  "review_mode": [
+   "Whether the AI waits for your OK at each review.",
+   {
+    "stop-all": "wait at each review",
+    "never-stop": "keep going, still send frames"
+   }
+  ]
+ },
+ "settings_off_graph": {}
+}
